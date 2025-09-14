@@ -7,9 +7,13 @@ import matplotlib.pyplot as plt
 from scipy.stats import linregress
 
 WINDOW_LENGTH = 100 
+FOREARM_MASS = 0.755
 ARM_RADIUS_STATIC = 0.245
 ARM_RADIUS_DYNAMIC = 0.345
+ARM_RADIUS_COM = 0.43 * ARM_RADIUS_DYNAMIC
 GRAVITY_ACCL = 9.81
+
+SEGMENT_TIME = 2.56
 
 PLOT_HEIGHT = 6
 PLOT_WIDTH = 10
@@ -34,8 +38,11 @@ def movingRMS(emg):
 
 
 def calcVoluntaryTorque(force):
-    """Calculates the voluntary torque using the given force and arm angle"""
-    return force * ARM_RADIUS_STATIC
+    """Calculates the voluntary torque using the given force. Arm angle is at 90 degrees"""
+    force_torque = force * ARM_RADIUS_STATIC
+    arm_torque =  FOREARM_MASS * GRAVITY_ACCL * ARM_RADIUS_COM
+    voluntary_torque = force_torque + arm_torque
+    return voluntary_torque
 
 def findEdgeIndices(signal):
     """Finds rising and falling edges in the signal and returns (start, end) tuples."""
@@ -133,6 +140,14 @@ def dfCollateData(time, emg, force, indices, filename ):
         force_seg = force[start:end]
         emg_seg = emg[start:end]
         time_seg = time[start:end]
+
+        cutoff_time = time_seg[0] + SEGMENT_TIME
+        cutoff_idx = np.searchsorted(time_seg, cutoff_time)  # find index where time >= cutoff_time
+
+        # truncate all signals
+        force_seg = force_seg[:cutoff_idx]
+        emg_seg = emg_seg[:cutoff_idx]
+        time_seg = time_seg[:cutoff_idx]
 
         file_data = pd.DataFrame({
             "File": [filename],
@@ -245,12 +260,12 @@ def linearRegressionResults(independent, dependent):
 
     df_str = regression_results.to_string(index=False)
 
-    results_tabular = "-" * (len(df_str.splitlines()[0])* 2) + "\n"
+    results_tabular = "-" * (len(df_str.splitlines()[0]) + 10) 
     for line in df_str.splitlines():
         results_tabular += f"\n{line}"
-    results_tabular += f"\n\n" + "-" * (len(df_str.splitlines()[0]) *2)
+    # results_tabular += f"\n\n" + "-" * (len(df_str.splitlines()[0]) *2)
 
-    print(f"{independent.name} vs {dependent.name} Linear Regression Results:")
+    print(f"\n{independent.name} vs {dependent.name} Linear Regression Results:")
     print(results_tabular)
     return slope, intercept
 
@@ -320,15 +335,14 @@ def plotemgFFT(emg, force, time):
     plt.show()
 
 
-def main():
+if __name__ == "__main__":
 
-    """Path Files"""
+    """Path sFiles"""
     # Mat static library 
-    mat_directory_path = r"C:\Users\yenic\Documents\ICOS\Model\Yeni MATLAB\Static"
-    mat_file_path = r"C:\Users\yenic\Documents\ICOS\Model\Yeni MATLAB\Static\static_MVC.mat"  
+    mat_directory_path = r"C:\Users\yenic\Documents\ICOS\Model\Scripts\Yeni MATLAB\Static"
+    mat_file_path = r"C:\Users\yenic\Documents\ICOS\Model\Scripts\Yeni MATLAB\Static\static_30%(6kg).mat"  
 
     """Plotting Functions"""
     # plotEmgDataFile(mat_file_path)
     plotEmgStaticContractions(mat_directory_path)
 
-main()

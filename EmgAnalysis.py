@@ -340,9 +340,9 @@ if __name__ == "__main__":
     """Path sFiles"""
     # Mat static library 
     mat_directory_path = r"C:\Users\yenic\Documents\ICOS\Model\Scripts\Yeni MATLAB\Static"
-    mat_file_path = r"C:\Users\yenic\Documents\ICOS\Model\Scripts\Yeni MATLAB\Static\static_30%(6kg).mat"  
+    mat_file_path = r"C:\Users\yenic\Documents\ICOS\Model\Scripts\Yeni MATLAB\static_MVC.mat"  
 
     """Plotting Functions"""
-    # plotEmgDataFile(mat_file_path)
-    plotEmgStaticContractions(mat_directory_path)
+    plotEmgDataFile(mat_file_path)
+    # plotEmgStaticContractions(mat_directory_path)
 

@@ -266,4 +266,4 @@ if __name__ == "__main__":
     save_file_path = r"c:\Users\yenic\Documents\ICOS\Model\Scripts\SimulationFiles\Dynamic_Arm_Angle_6kg.mat"
     if DYNAMIC == True: 
         plotDynamicArmAngle()
-        saveArmAngleSimulationDynamic(mat_file_path, save_file_path)
+        # saveArmAngleSimulationDynamic(mat_file_path, save_file_path)
